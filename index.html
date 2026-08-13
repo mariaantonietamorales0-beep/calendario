@@ -456,11 +456,14 @@
     }
 
     function saveEventsState() {
-      localStorage.setItem('ccv_events_2026', JSON.stringify(events));
-      updateCategoryBadges();
-      renderCalendar();
-      renderListView();
-    }
+    localStorage.setItem('ccv_events_2026', JSON.stringify(events));
+    updateCategoryBadges();
+    renderCalendar();
+    renderListView();
+    
+    // 👈 Conexión a la nube
+    if (window.saveEventsToFirebase) window.saveEventsToFirebase(events);
+}
 
     function updateCategoryBadges() {
       const counts = { presencia: 0, opinion: 0, redes: 0, correrias: 0 };
@@ -844,10 +847,10 @@
       renderCalendar();
     };
   </script>
-<!-- ⬇️ CONEXIÓN A FIREBASE Y REALTIME DATABASE ⬇️ -->
+<!-- ⬇️ CONEXIÓN A FIREBASE Y REALTIME DATABASE EN TIEMPO REAL ⬇️ -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-    import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAf8gPckldUL7nW5xFaNd2vRFZeW_sBKnU",
@@ -860,9 +863,27 @@
       measurementId: "G-HE2ZM2H0H2"
     };
 
-    // Inicializar Firebase y la Base de Datos
+    // Inicializar Firebase
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+    const eventsRef = ref(db, 'eventos_calendario');
+
+    // 1. Escuchar los cambios en la nube en tiempo real (Para ver lo que haga la otra persona)
+    onValue(eventsRef, (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+      localStorage.setItem('ccv_events_2026', JSON.stringify(data));
+    } else {
+      localStorage.setItem('ccv_events_2026', JSON.stringify([]));
+    }
+      if (typeof window.loadEventsState === 'function') window.loadEventsState();
+      if (typeof window.renderCalendar === 'function') window.renderCalendar();
+    });
+
+    // 2. Conectar la función de guardar para enviar los eventos a la nube
+    window.saveEventsToFirebase = function(events) {
+      set(eventsRef, events);
+    };
   </script>
 
 </body>
