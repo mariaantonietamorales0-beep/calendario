@@ -844,5 +844,26 @@
       renderCalendar();
     };
   </script>
+<!-- ⬇️ CONEXIÓN A FIREBASE Y REALTIME DATABASE ⬇️ -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+    import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAf8gPckldUL7nW5xFaNd2vRFZeW_sBKnU",
+      authDomain: "calendario-ccv.firebaseapp.com",
+      databaseURL: "https://calendario-ccv-default-rtdb.firebaseio.com",
+      projectId: "calendario-ccv",
+      storageBucket: "calendario-ccv.firebasestorage.app",
+      messagingSenderId: "388230321210",
+      appId: "1:388230321210:web:6eb63b0db3b9590518d103",
+      measurementId: "G-HE2ZM2H0H2"
+    };
+
+    // Inicializar Firebase y la Base de Datos
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+  </script>
+
 </body>
 </html>
