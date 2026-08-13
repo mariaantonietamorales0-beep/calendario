@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard & Plan de Comunicaciones - Cartagena Cómo Vamos</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ccv: {
+              navy: '#0f2a4a',
+              blue: '#1d5b96',
+              cyan: '#00a8cc',
+              yellow: '#f4b41a',
+              red: '#e63946',
+              light: '#f8fafc',
+              dark: '#0f172a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <header class="bg-ccv-navy text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Logo & Title -->
+        <div class="flex items-center space-x-3">
+          <div class="bg-white text-ccv-navy p-2 rounded-lg font-black text-xl tracking-wider shadow">
+            CCV
+          </div>
+          <div>
+            <h1 class="font-bold text-lg leading-tight">Cartagena Cómo Vamos</h1>
+            <p class="text-xs text-cyan-300 font-medium">Plan Estratégico Multicanal • Gestión Dinámica de Eventos</p>
+          </div>
+        </div>
+
+        <!-- Right Header Actions -->
+        <div class="flex items-center space-x-2 sm:space-x-3">
+          <button onclick="openFormModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 px-3 rounded-lg flex items-center space-x-1.5 transition shadow">
+            <i class="fas fa-plus"></i>
+            <span class="hidden sm:inline">Nuevo Evento</span>
+          </button>
+
+          <button onclick="resetDataConfirmation()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold py-2 px-2.5 rounded-lg flex items-center space-x-1 transition" title="Restablecer plan por defecto">
+            <i class="fas fa-rotate-left"></i>
+            <span class="hidden md:inline">Restablecer</span>
+          </button>
+
+          <button onclick="window.print()" class="bg-ccv-blue hover:bg-blue-600 text-white text-xs font-semibold py-2 px-3 rounded-lg flex items-center space-x-1.5 transition">
+            <i class="fas fa-print"></i>
+            <span class="hidden lg:inline">Imprimir</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Categories Banner Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      
+      <!-- PRESENCIA -->
+      <div onclick="filterCategory('presencia')" class="cat-card cursor-pointer bg-white rounded-xl p-4 shadow-sm border-2 border-slate-200 hover:border-blue-500 transition">
+        <div class="flex items-center justify-between mb-2">
+          <span class="p-2.5 bg-blue-100 text-ccv-blue rounded-xl text-lg"><i class="fas fa-broadcast-tower"></i></span>
+          <span id="badge-presencia-count" class="bg-blue-50 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded">0 Eventos</span>
+        </div>
+        <h3 class="font-extrabold text-sm text-slate-800">PRESENCIA</h3>
+        <p class="text-[11px] text-slate-500">Radio, Medios Masivos & <strong class="text-blue-900">Salud</strong></p>
+      </div>
+
+      <!-- OPINION -->
+      <div onclick="filterCategory('opinion')" class="cat-card cursor-pointer bg-white rounded-xl p-4 shadow-sm border-2 border-slate-200 hover:border-purple-500 transition">
+        <div class="flex items-center justify-between mb-2">
+          <span class="p-2.5 bg-purple-100 text-purple-600 rounded-xl text-lg"><i class="fas fa-newspaper"></i></span>
+          <span id="badge-opinion-count" class="bg-purple-50 text-purple-700 text-[10px] font-bold px-2 py-0.5 rounded">0 Eventos</span>
+        </div>
+        <h3 class="font-extrabold text-sm text-slate-800">OPINIÓN</h3>
+        <p class="text-[11px] text-slate-500">Columnas con aliados, Contratopedia & Blog UTB</p>
+      </div>
+
+      <!-- REDES -->
+      <div onclick="filterCategory('redes')" class="cat-card cursor-pointer bg-white rounded-xl p-4 shadow-sm border-2 border-slate-200 hover:border-pink-500 transition">
+        <div class="flex items-center justify-between mb-2">
+          <span class="p-2.5 bg-pink-100 text-pink-600 rounded-xl text-lg"><i class="fas fa-share-alt"></i></span>
+          <span id="badge-redes-count" class="bg-pink-50 text-pink-700 text-[10px] font-bold px-2 py-0.5 rounded">0 Eventos</span>
+        </div>
+        <h3 class="font-extrabold text-sm text-slate-800">REDES</h3>
+        <p class="text-[11px] text-slate-500">LinkedIn, Instagram, Facebook y X</p>
+      </div>
+
+      <!-- CORRERIAS -->
+      <div onclick="filterCategory('correrias')" class="cat-card cursor-pointer bg-white rounded-xl p-4 shadow-sm border-2 border-slate-200 hover:border-amber-500 transition">
+        <div class="flex items-center justify-between mb-2">
+          <span class="p-2.5 bg-amber-100 text-amber-600 rounded-xl text-lg"><i class="fas fa-map-marked-alt"></i></span>
+          <span id="badge-correrias-count" class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded">0 Eventos</span>
+        </div>
+        <h3 class="font-extrabold text-sm text-slate-800">CORRERIAS</h3>
+        <p class="text-[11px] text-slate-500">Territorio, Universidades y Agenda Presencial</p>
+      </div>
+
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+      
+      <!-- Filter Buttons -->
+      <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">Categoría:</span>
+        <button onclick="filterCategory('all')" class="cat-btn active bg-slate-800 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition" data-cat="all">Todas</button>
+        <button onclick="filterCategory('presencia')" class="cat-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs px-3 py-1.5 rounded-lg font-medium transition" data-cat="presencia">
+          <i class="fas fa-broadcast-tower text-blue-600 mr-1"></i> Presencia
+        </button>
+        <button onclick="filterCategory('opinion')" class="cat-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs px-3 py-1.5 rounded-lg font-medium transition" data-cat="opinion">
+          <i class="fas fa-newspaper text-purple-600 mr-1"></i> Opinión
+        </button>
+        <button onclick="filterCategory('redes')" class="cat-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs px-3 py-1.5 rounded-lg font-medium transition" data-cat="redes">
+          <i class="fas fa-share-alt text-pink-600 mr-1"></i> Redes
+        </button>
+        <button onclick="filterCategory('correrias')" class="cat-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs px-3 py-1.5 rounded-lg font-medium transition" data-cat="correrias">
+          <i class="fas fa-map-marked-alt text-amber-600 mr-1"></i> Correrias
+        </button>
+      </div>
+
+      <!-- View Switcher Tabs -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-lg self-end md:self-auto">
+        <button id="tab-calendar-btn" onclick="switchView('calendar')" class="px-4 py-1.5 text-xs font-bold rounded-md bg-white text-slate-800 shadow-sm transition">
+          <i class="fas fa-calendar-alt mr-1"></i> Calendario Visual
+        </button>
+        <button id="tab-list-btn" onclick="switchView('list')" class="px-4 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 rounded-md transition">
+          <i class="fas fa-table mr-1"></i> Matriz Completa
+        </button>
+      </div>
+    </div>
+
+    <div id="calendar-view" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      
+      <!-- Calendar Month Navigation Controls -->
+      <div class="bg-slate-50 px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center space-x-3 w-full sm:w-auto justify-between sm:justify-start">
+          <div class="flex items-center space-x-1.5">
+            <button onclick="changeMonth(-1)" class="p-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 text-slate-700 transition" title="Mes Anterior">
+              <i class="fas fa-chevron-left text-xs"></i>
+            </button>
+            <button onclick="goToCurrentMonth()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 text-xs font-bold text-slate-700 transition" title="Ir al mes actual">
+              Hoy
+            </button>
+            <button onclick="changeMonth(1)" class="p-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 text-slate-700 transition" title="Mes Siguiente">
+              <i class="fas fa-chevron-right text-xs"></i>
+            </button>
+          </div>
+          <h2 id="calendar-month-title" class="text-base sm:text-lg font-extrabold text-slate-800 min-w-[180px] text-center sm:text-left">
+            Agosto 2026
+          </h2>
+        </div>
+
+        <div class="flex items-center space-x-2 text-xs text-slate-500 font-medium">
+          <span class="hidden md:inline"><i class="fas fa-info-circle text-ccv-cyan mr-1"></i> Haz clic en un evento para editarlo o en un día para agregar uno nuevo.</span>
+          <button onclick="openFormModal()" class="sm:hidden bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg">
+            <i class="fas fa-plus mr-1"></i> Agregar
+          </button>
+        </div>
+      </div>
+
+      <!-- Calendar Days Header -->
+      <div class="grid grid-cols-7 bg-slate-100 text-center font-bold text-xs text-slate-600 border-b border-slate-200 py-2.5">
+        <div>DOM</div>
+        <div>LUN</div>
+        <div>MAR</div>
+        <div>MIÉ</div>
+        <div>JUE</div>
+        <div>VIE</div>
+        <div>SÁB</div>
+      </div>
+
+      <div id="calendar-days-grid" class="grid grid-cols-7 auto-rows-fr gap-px bg-slate-200 text-xs">
+        <!-- Dynamic calendar day cells will be injected here via JavaScript -->
+      </div>
+    </div>
+
+    <div id="list-view" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden space-y-6 p-4 sm:p-6">
+      
+      <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+        <h2 class="text-base font-extrabold text-slate-800">Matriz Unificada de Eventos & Actividades</h2>
+        <span id="total-events-badge" class="bg-blue-100 text-blue-900 font-bold text-xs px-2.5 py-1 rounded-full">0 Registros</span>
+      </div>
+
+      <!-- Category Sections Container (Dynamic) -->
+      <div id="list-matrix-container" class="space-y-6">
+        <!-- Dynamic list content populated by JS -->
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+      <p>© 2026 Cartagena Cómo Vamos. Plan Estratégico Integrado de Comunicaciones.</p>
+    </div>
+  </footer>
+
+  <!-- MODAL: DETALLES DEL EVENTO -->
+  <div id="detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl border border-slate-100 p-6 space-y-4">
+      
+      <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+        <div>
+          <span id="modal-badge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800">Categoría</span>
+          <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 mt-1">Título</h3>
+        </div>
+        <button onclick="closeModal('detail-modal')" class="text-slate-400 hover:text-slate-700 bg-slate-100 p-2 rounded-full"><i class="fas fa-times text-sm"></i></button>
+      </div>
+
+      <div id="modal-content" class="text-xs text-slate-700 space-y-3">
+        <!-- Content inserted dynamically -->
+      </div>
+
+      <!-- Actions Footer -->
+      <div class="pt-4 border-t border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center space-x-2">
+          <button id="btn-edit-event" onclick="" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs flex items-center space-x-1 transition">
+            <i class="fas fa-pen"></i>
+            <span>Editar</span>
+          </button>
+          <button id="btn-delete-event" onclick="" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs flex items-center space-x-1 transition">
+            <i class="fas fa-trash"></i>
+            <span>Eliminar</span>
+          </button>
+        </div>
+        <button onclick="closeModal('detail-modal')" class="px-4 py-2 bg-slate-800 text-white font-semibold rounded-lg text-xs hover:bg-slate-700 transition">Cerrar</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: FORMULARIO CREAR / EDITAR EVENTO -->
+  <div id="form-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto custom-scrollbar shadow-2xl border border-slate-100 p-6 space-y-4">
+      
+      <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+        <h3 id="form-modal-title" class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="fas fa-calendar-plus text-ccv-cyan"></i> <span>Agregar Nuevo Evento</span>
+        </h3>
+        <button onclick="closeModal('form-modal')" class="text-slate-400 hover:text-slate-700 bg-slate-100 p-2 rounded-full"><i class="fas fa-times text-sm"></i></button>
+      </div>
+
+      <form id="event-form" onsubmit="saveEventForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="form-event-id" value="">
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Título de la Actividad *</label>
+          <input type="text" id="form-title" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-ccv-blue focus:outline-none" placeholder="Ej: Video: Indicadores de Educación">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Fecha *</label>
+            <input type="date" id="form-date" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-ccv-blue focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Hora (Opcional)</label>
+            <input type="text" id="form-time" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-ccv-blue focus:outline-none" placeholder="Ej: 10:00 AM">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Categoría *</label>
+            <select id="form-category" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-ccv-blue focus:outline-none bg-white">
+              <option value="presencia">Presencia</option>
+              <option value="opinion">Opinión</option>
+              <option value="redes">Redes</option>
+              <option value="correrias">Correrias</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Medio / Plataforma</label>
+            <input type="text" id="form-platform" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-ccv-blue focus:outline-none" placeholder="Ej: Instagram, La FM, UTB">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Propósito / Concepto</label>
+          <textarea id="form-concept" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-ccv-blue focus:outline-none" placeholder="Breve resumen del objetivo o tema..."></textarea>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Detalles / Formato / Enlaces</label>
+          <textarea id="form-details" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-ccv-blue focus:outline-none" placeholder="Especificaciones para cada red o canal..."></textarea>
+        </div>
+
+        <div class="flex items-center space-x-2 pt-1">
+          <input type="checkbox" id="form-is-key" class="w-4 h-4 text-ccv-blue border-slate-300 rounded focus:ring-ccv-blue">
+          <label for="form-is-key" class="font-bold text-slate-700 cursor-pointer">Marcar como hito / evento clave (Destacado)</label>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex justify-end space-x-2">
+          <button type="button" onclick="closeModal('form-modal')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700 rounded-lg">Cancelar</button>
+          <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow-sm">Guardar Evento</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMACIÓN DE ELIMINACIÓN -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 text-center shadow-2xl border border-slate-100">
+      <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-xl">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div>
+        <h3 id="confirm-title" class="font-extrabold text-base text-slate-900">¿Eliminar esta actividad?</h3>
+        <p id="confirm-message" class="text-xs text-slate-500 mt-1">Esta acción eliminará el evento del plan estratégico.</p>
+      </div>
+      <div class="flex justify-center space-x-2 pt-2">
+        <button onclick="closeModal('confirm-modal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-xs">Cancelar</button>
+        <button id="btn-confirm-action" onclick="" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-xs">Sí, Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-2 border border-slate-700">
+      <span id="toast-icon" class="text-emerald-400"><i class="fas fa-check-circle"></i></span>
+      <span id="toast-text">Operación realizada con éxito</span>
+    </div>
+  </div>
+
+  <script>
+    // Initial default events data
+    const defaultEvents = [
+      { id: '1', title: '📻 La FM Radio', date: '2026-08-06', time: '', category: 'presencia', platform: 'Radio', concept: 'Columna Semanal de análisis de datos.', details: 'Columna de opinión radial semanal.', isKey: false },
+      { id: '2', title: 'Video: ¿De dónde sacamos los datos?', date: '2026-08-13', time: '12:00 PM', category: 'redes', platform: 'Instagram / LinkedIn / FB', concept: 'Video de transparencia y rigor científico previo al despliegue de cifras gruesas.', details: 'Instagram: Reel 9:16 (60s) | LinkedIn: Video 1:1 + Copy largo | Facebook: Video completo.', isKey: false },
+      { id: '3', title: 'Mercado laboral - análisis (LinkedIn)', date: '2026-08-13', time: '10:00 AM', category: 'redes', platform: 'LinkedIn', concept: '¿Qué hay detrás de la pérdida de empleo en Cartagena?', details: 'LinkedIn: ¿Qué hay detrás de la pérdida de empleo en Cartagena?', isKey: false },
+      { id: '4', title: 'Mercado laboral - análisis (X)', date: '2026-08-13', time: '02:00 PM', category: 'redes', platform: 'X (Twitter)', concept: '¿Qué está pasando con el empleo en Cartagena?', details: 'X (Twitter): ¿Qué está pasando con el empleo en Cartagena?', isKey: false },
+      { id: '5', title: '📻 La FM Radio', date: '2026-08-13', time: '', category: 'presencia', platform: 'Radio', concept: 'Columna Semanal de análisis de datos.', details: 'Columna semanal.', isKey: false },
+      { id: '6', title: 'Cápsula: Empleo (1 Slide)', date: '2026-08-18', time: '08:30 AM', category: 'redes', platform: 'LinkedIn / Instagram', concept: 'Retorno de puente festivo. Placa estática con cifra macro de informalidad.', details: 'LinkedIn: Placa HD + Copy de debate | Instagram: Feed 4:5 + Story Poll.', isKey: false },
+      { id: '7', title: 'Lanzamiento Censo Empresarial', date: '2026-08-19', time: '08:30 AM', category: 'redes', platform: 'LinkedIn / Instagram / FB', concept: 'Estrategia para conectar con el sector productivo y gremios en LinkedIn e Instagram.', details: 'LinkedIn: PDF Carrusel (5 págs) | Instagram: Carrusel 4:5 | Facebook: Álbum con enlace.', isKey: false },
+      { id: '8', title: '📻 La FM Radio', date: '2026-08-20', time: '', category: 'presencia', platform: 'Radio', concept: 'Columna Semanal.', details: 'Columna semanal.', isKey: false },
+      { id: '9', title: 'Infografía Animada: Empleo', date: '2026-08-20', time: '09:00 AM', category: 'redes', platform: 'Instagram / LinkedIn / FB', concept: 'Motion graphics de 30s explicando la estructura del mercado laboral.', details: 'Instagram: Motion Reel 9:16 | LinkedIn: PDF desglosado | Facebook: Video corto.', isKey: false },
+      { id: '10', title: 'Video: Juventudes (Día de la Juventud)', date: '2026-08-25', time: '05:00 PM', category: 'redes', platform: 'Instagram / LinkedIn', concept: 'Efeméride global para impulsar el debate de educación y empleo juvenil.', details: 'Instagram: Reel 9:16 con hashtags #DíaDeLaJuventud | LinkedIn: Video + Encuesta.', isKey: true },
+      { id: '11', title: 'Video: Demografías', date: '2026-08-26', time: '12:00 PM', category: 'redes', platform: 'Instagram / LinkedIn / FB', concept: 'Análisis territorial y población por localidades en Cartagena.', details: 'Instagram: Reel 9:16 Mapas | LinkedIn: PDF Mapas HD | Facebook: Galería.', isKey: false },
+      { id: '12', title: '📻 La FM Radio', date: '2026-08-27', time: '', category: 'presencia', platform: 'Radio', concept: 'Columna Semanal.', details: 'Columna semanal.', isKey: false },
+      { id: '13', title: 'Socialización ICV en UTB', date: '2026-09-01', time: '09:00 AM', category: 'correrias', platform: 'Presencial - UTB Sede Ternera', concept: 'Presentación y diálogo del Informe de Calidad de Vida con estudiantes y facultad de la Universidad Tecnológica de Bolívar.', details: 'Sede Ternera (Presencial)', isKey: true },
+      { id: '14', title: 'Especial SALUD (Septiembre)', date: '2026-09-01', time: '', category: 'presencia', platform: 'Medios Masivos / Radio', concept: 'Análisis de indicadores de salud, cobertura del sistema, salud mental, mortalidad y calidad en la prestación de servicios en Cartagena.', details: 'Programado: Septiembre 2026', isKey: false },
+      { id: '15', title: 'Columnas con aliados', date: '2026-08-15', time: '', category: 'opinion', platform: 'Prensa Escrita', concept: 'Columnas analíticas escritas con aliados clave.', details: '1 por mes', isKey: false },
+      { id: '16', title: 'Contratopedia Caribe', date: '2026-08-21', time: '', category: 'opinion', platform: 'Portal Web', concept: 'Espacio óptimo de colaboración sobre contratación y gobernanza.', details: '1 por mes', isKey: false },
+      { id: '17', title: 'Blog UTB', date: '2026-08-28', time: '', category: 'opinion', platform: 'Blog UTB', concept: 'Espacio óptimo académico para artículos de análisis de datos.', details: '1 por mes', isKey: false }
+    ];
+
+    // State Variables
+    let events = [];
+    let currentYear = 2026;
+    let currentMonth = 7; // 0-indexed: 7 = Agosto
+    let activeCategory = 'all';
+
+    const monthNames = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    const categoryConfigs = {
+      presencia: {
+        label: 'PRESENCIA',
+        badgeClass: 'bg-blue-100 text-blue-900 border-blue-200',
+        cardClass: 'bg-blue-50/90 hover:bg-blue-100 border-blue-300 text-blue-950',
+        timeClass: 'bg-blue-700 text-white',
+        iconClass: 'fa-broadcast-tower text-blue-600',
+        borderLeft: 'border-l-4 border-l-blue-600',
+        borderHeader: 'border-blue-200',
+        titleColor: 'text-blue-900'
+      },
+      opinion: {
+        label: 'OPINIÓN',
+        badgeClass: 'bg-purple-100 text-purple-900 border-purple-200',
+        cardClass: 'bg-purple-50/90 hover:bg-purple-100 border-purple-300 text-purple-950',
+        timeClass: 'bg-purple-700 text-white',
+        iconClass: 'fa-newspaper text-purple-600',
+        borderLeft: 'border-l-4 border-l-purple-600',
+        borderHeader: 'border-purple-200',
+        titleColor: 'text-purple-900'
+      },
+      redes: {
+        label: 'REDES',
+        badgeClass: 'bg-pink-100 text-pink-900 border-pink-200',
+        cardClass: 'bg-pink-50/90 hover:bg-pink-100 border-pink-300 text-pink-950',
+        timeClass: 'bg-pink-700 text-white',
+        iconClass: 'fa-share-alt text-pink-600',
+        borderLeft: 'border-l-4 border-l-pink-600',
+        borderHeader: 'border-pink-200',
+        titleColor: 'text-pink-900'
+      },
+      correrias: {
+        label: 'CORRERÍAS',
+        badgeClass: 'bg-amber-100 text-amber-900 border-amber-200',
+        cardClass: 'bg-amber-50/90 hover:bg-amber-100 border-amber-300 text-amber-950',
+        timeClass: 'bg-amber-700 text-white',
+        iconClass: 'fa-map-marked-alt text-amber-600',
+        borderLeft: 'border-l-4 border-l-amber-600',
+        borderHeader: 'border-amber-200',
+        titleColor: 'text-amber-900'
+      }
+    };
+
+    function loadEventsState() {
+      const stored = localStorage.getItem('ccv_events_2026');
+      if (stored) {
+        try {
+          events = JSON.parse(stored);
+        } catch (e) {
+          events = [...defaultEvents];
+        }
+      } else {
+        events = [...defaultEvents];
+      }
+    }
+
+    function saveEventsState() {
+      localStorage.setItem('ccv_events_2026', JSON.stringify(events));
+      updateCategoryBadges();
+      renderCalendar();
+      renderListView();
+    }
+
+    function updateCategoryBadges() {
+      const counts = { presencia: 0, opinion: 0, redes: 0, correrias: 0 };
+      events.forEach(e => {
+        if (counts[e.category] !== undefined) counts[e.category]++;
+      });
+
+      document.getElementById('badge-presencia-count').innerText = `${counts.presencia} Eventos`;
+      document.getElementById('badge-opinion-count').innerText = `${counts.opinion} Eventos`;
+      document.getElementById('badge-redes-count').innerText = `${counts.redes} Eventos`;
+      document.getElementById('badge-correrias-count').innerText = `${counts.correrias} Eventos`;
+      
+      document.getElementById('total-events-badge').innerText = `${events.length} Registros`;
+    }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      } else if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      renderCalendar();
+    }
+
+    function goToCurrentMonth() {
+      currentYear = 2026;
+      currentMonth = 7; // Agosto 2026
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      // Header Title
+      document.getElementById('calendar-month-title').innerText = `${monthNames[currentMonth]} ${currentYear}`;
+
+      const grid = document.getElementById('calendar-days-grid');
+      grid.innerHTML = '';
+
+      const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay(); // 0 = Sun
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const daysInPrevMonth = new Date(currentYear, currentMonth, 0).getDate();
+
+      // Render previous month tail
+      for (let i = firstDayOfMonth - 1; i >= 0; i--) {
+        const prevDayNum = daysInPrevMonth - i;
+        const cell = document.createElement('div');
+        cell.className = 'bg-slate-50/50 min-h-[110px] p-2 text-slate-400 select-none opacity-60';
+        cell.innerHTML = `<span class="text-xs font-semibold">${prevDayNum}</span>`;
+        grid.appendChild(cell);
+      }
+
+      // Render current month days
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dayStr = day < 10 ? `0${day}` : `${day}`;
+        const monthStr = (currentMonth + 1) < 10 ? `0${currentMonth + 1}` : `${currentMonth + 1}`;
+        const dateKey = `${currentYear}-${monthStr}-${dayStr}`;
+
+        // Filter events for dateKey
+        const dayEvents = events.filter(e => e.date === dateKey && (activeCategory === 'all' || e.category === activeCategory));
+
+        const cell = document.createElement('div');
+        let bgStyle = 'bg-white hover:bg-slate-50';
+        if (dayEvents.some(e => e.isKey)) {
+          bgStyle = 'bg-amber-50/40 hover:bg-amber-50 border-2 border-amber-300/80';
+        }
+
+        cell.className = `${bgStyle} min-h-[110px] p-2 text-slate-800 font-medium relative group transition flex flex-col justify-between`;
+
+        // Top Day bar
+        let dayHeaderHtml = `
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-bold text-slate-900 text-xs">${day}</span>
+            <button onclick="openFormModalWithDate('${dateKey}')" class="opacity-0 group-hover:opacity-100 transition text-[10px] bg-slate-200 hover:bg-emerald-600 hover:text-white px-1.5 py-0.5 rounded" title="Agregar evento en este día">
+              + Evento
+            </button>
+          </div>
+        `;
+
+        // Event items
+        let eventsHtml = `<div class="space-y-1 overflow-y-auto max-h-[110px] custom-scrollbar">`;
+        
+        dayEvents.forEach(ev => {
+          eventsHtml += renderEventBadgeHtml(ev);
+        });
+
+        eventsHtml += `</div>`;
+
+        cell.innerHTML = dayHeaderHtml + eventsHtml;
+        grid.appendChild(cell);
+      }
+
+      // Render next month padding days to complete grid (up to 35 or 42 cells)
+      const totalCells = firstDayOfMonth + daysInMonth;
+      const targetCells = totalCells > 35 ? 42 : 35;
+      const nextMonthDays = targetCells - totalCells;
+
+      for (let nextDay = 1; nextDay <= nextMonthDays; nextDay++) {
+        const cell = document.createElement('div');
+        cell.className = 'bg-slate-50/50 min-h-[110px] p-2 text-slate-400 select-none opacity-60';
+        cell.innerHTML = `<span class="text-xs font-semibold">${nextDay}</span>`;
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderEventBadgeHtml(ev) {
+      const cfg = categoryConfigs[ev.category] || categoryConfigs.presencia;
+      const timeTag = ev.time ? `<span class="${cfg.timeClass} text-[8px] font-bold px-1.5 py-0.5 rounded-md shadow-2xs">${ev.time}</span>` : '';
+      const keyStar = ev.isKey ? '<span class="text-amber-500 text-[10px]" title="Hito Destacado">⭐</span>' : '';
+
+      return `
+        <div onclick="event.stopPropagation(); openDetailModal('${ev.id}')" 
+             class="item-card cursor-pointer p-1.5 rounded-lg border shadow-xs transition-all hover:shadow-sm ${cfg.cardClass} ${cfg.borderLeft}">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center space-x-1">
+              ${timeTag}
+              ${keyStar}
+            </div>
+            <span class="text-[10px]"><i class="fas ${cfg.iconClass}"></i></span>
+          </div>
+          <p class="font-bold text-[10px] leading-tight truncate">${ev.title}</p>
+        </div>
+      `;
+    }
+
+    function renderListView() {
+      const container = document.getElementById('list-matrix-container');
+      container.innerHTML = '';
+
+      const filtered = events.filter(e => activeCategory === 'all' || e.category === activeCategory);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-slate-400">
+            <i class="fas fa-folder-open text-3xl mb-2"></i>
+            <p class="text-xs">No hay eventos registrados en esta categoría.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const categoriesKeys = ['presencia', 'opinion', 'redes', 'correrias'];
+
+      categoriesKeys.forEach(catKey => {
+        const catEvents = filtered.filter(e => e.category === catKey);
+        if (catEvents.length === 0) return;
+
+        const cfg = categoryConfigs[catKey];
+        const catBlock = document.createElement('div');
+        catBlock.className = `space-y-3`;
+
+        let cardsHtml = catEvents.map(e => `
+          <div class="p-3 bg-white hover:bg-slate-50/80 rounded-xl border border-slate-200 shadow-xs transition flex flex-col justify-between ${cfg.borderLeft}">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-extrabold text-xs text-slate-900 flex items-center gap-1.5">
+                  ${e.isKey ? '<span title="Hito Destacado">⭐</span>' : ''}
+                  ${e.title}
+                </span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${cfg.badgeClass}">${e.date} ${e.time ? '• ' + e.time : ''}</span>
+              </div>
+              <p class="text-xs text-slate-600"><strong>Plataforma / Medio:</strong> ${e.platform || 'General'}</p>
+              <p class="text-xs text-slate-600 mt-1"><strong>Concepto:</strong> ${e.concept || 'Sin descripción'}</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 flex justify-end space-x-2">
+              <button onclick="openFormModal('${e.id}')" class="text-[10px] bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-2.5 py-1 rounded-lg transition flex items-center space-x-1">
+                <i class="fas fa-pen"></i><span>Editar</span>
+              </button>
+              <button onclick="confirmDeleteEvent('${e.id}')" class="text-[10px] bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold px-2.5 py-1 rounded-lg transition flex items-center space-x-1">
+                <i class="fas fa-trash"></i><span>Eliminar</span>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        catBlock.innerHTML = `
+          <h3 class="font-extrabold text-sm ${cfg.titleColor} flex items-center border-b pb-2 ${cfg.borderHeader}">
+            <i class="fas ${cfg.iconClass} mr-2"></i> CATEGORÍA: ${cfg.label} (${catEvents.length})
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${cardsHtml}
+          </div>
+        `;
+
+        container.appendChild(catBlock);
+      });
+    }
+
+    function switchView(view) {
+      const calendarView = document.getElementById('calendar-view');
+      const listView = document.getElementById('list-view');
+      const calBtn = document.getElementById('tab-calendar-btn');
+      const listBtn = document.getElementById('tab-list-btn');
+
+      if (view === 'calendar') {
+        calendarView.classList.remove('hidden');
+        listView.classList.add('hidden');
+        calBtn.className = "px-4 py-1.5 text-xs font-bold rounded-md bg-white text-slate-800 shadow-sm transition";
+        listBtn.className = "px-4 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 rounded-md transition";
+      } else {
+        calendarView.classList.add('hidden');
+        listView.classList.remove('hidden');
+        listBtn.className = "px-4 py-1.5 text-xs font-bold rounded-md bg-white text-slate-800 shadow-sm transition";
+        calBtn.className = "px-4 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 rounded-md transition";
+        renderListView();
+      }
+    }
+
+    function filterCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.getAttribute('data-cat') === cat) {
+          btn.className = "cat-btn active bg-slate-800 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition";
+        } else {
+          btn.className = "cat-btn bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs px-3 py-1.5 rounded-lg font-medium transition";
+        }
+      });
+
+      renderCalendar();
+      renderListView();
+    }
+
+    function openDetailModal(id) {
+      const ev = events.find(e => e.id === id);
+      if (!ev) return;
+
+      const cfg = categoryConfigs[ev.category] || categoryConfigs.presencia;
+
+      const badgeEl = document.getElementById('modal-badge');
+      badgeEl.innerText = `CATEGORÍA: ${cfg.label}`;
+      badgeEl.className = `text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-md border ${cfg.badgeClass}`;
+      
+      document.getElementById('modal-title').innerText = ev.title;
+      document.getElementById('modal-content').innerHTML = `
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl border ${cfg.cardClass} ${cfg.borderLeft}">
+            <p class="font-extrabold text-xs mb-1 flex items-center gap-1.5">
+              <i class="far fa-calendar-alt"></i> Fecha: ${ev.date} ${ev.time ? '• ' + ev.time : ''}
+            </p>
+            <p class="text-xs"><strong>Medio / Canal:</strong> ${ev.platform || 'General'}</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <p><strong>Propósito / Concepto:</strong> ${ev.concept || 'Sin descripción'}</p>
+            <p><strong>Detalles:</strong> ${ev.details || 'Sin detalles adicionales'}</p>
+          </div>
+          ${ev.isKey ? '<div class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold px-2.5 py-1 rounded-lg">⭐ Evento Destacado / Hito Clave</div>' : ''}
+        </div>
+      `;
+
+      // Assign edit and delete triggers
+      document.getElementById('btn-edit-event').onclick = () => {
+        closeModal('detail-modal');
+        openFormModal(id);
+      };
+      document.getElementById('btn-delete-event').onclick = () => {
+        closeModal('detail-modal');
+        confirmDeleteEvent(id);
+      };
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function openFormModal(id = null) {
+      const form = document.getElementById('event-form');
+      form.reset();
+
+      if (id) {
+        const ev = events.find(e => e.id === id);
+        if (ev) {
+          document.getElementById('form-modal-title').innerHTML = '<i class="fas fa-pen text-amber-500"></i> Editar Actividad';
+          document.getElementById('form-event-id').value = ev.id;
+          document.getElementById('form-title').value = ev.title;
+          document.getElementById('form-date').value = ev.date;
+          document.getElementById('form-time').value = ev.time || '';
+          document.getElementById('form-category').value = ev.category;
+          document.getElementById('form-platform').value = ev.platform || '';
+          document.getElementById('form-concept').value = ev.concept || '';
+          document.getElementById('form-details').value = ev.details || '';
+          document.getElementById('form-is-key').checked = !!ev.isKey;
+        }
+      } else {
+        document.getElementById('form-modal-title').innerHTML = '<i class="fas fa-calendar-plus text-ccv-cyan"></i> Agregar Nuevo Evento';
+        document.getElementById('form-event-id').value = '';
+        // Default date to current month/year 1st or today
+        document.getElementById('form-date').value = `${currentYear}-${(currentMonth + 1 < 10 ? '0' : '') + (currentMonth + 1)}-15`;
+      }
+
+      document.getElementById('form-modal').classList.remove('hidden');
+    }
+
+    function openFormModalWithDate(dateStr) {
+      openFormModal();
+      document.getElementById('form-date').value = dateStr;
+    }
+
+    function saveEventForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('form-event-id').value;
+      const title = document.getElementById('form-title').value.trim();
+      const date = document.getElementById('form-date').value;
+      const time = document.getElementById('form-time').value.trim();
+      const category = document.getElementById('form-category').value;
+      const platform = document.getElementById('form-platform').value.trim();
+      const concept = document.getElementById('form-concept').value.trim();
+      const details = document.getElementById('form-details').value.trim();
+      const isKey = document.getElementById('form-is-key').checked;
+
+      if (id) {
+        // Update
+        const idx = events.findIndex(ev => ev.id === id);
+        if (idx !== -1) {
+          events[idx] = { id, title, date, time, category, platform, concept, details, isKey };
+          showToast("Evento actualizado correctamente");
+        }
+      } else {
+        // Create new
+        const newEv = {
+          id: Date.now().toString(),
+          title, date, time, category, platform, concept, details, isKey
+        };
+        events.push(newEv);
+        showToast("Nuevo evento agregado exitosamente");
+      }
+
+      saveEventsState();
+      closeModal('form-modal');
+    }
+
+    function confirmDeleteEvent(id) {
+      const ev = events.find(e => e.id === id);
+      if (!ev) return;
+
+      document.getElementById('confirm-title').innerText = `¿Eliminar "${ev.title}"?`;
+      document.getElementById('confirm-message').innerText = `La actividad del ${ev.date} será removida del plan de comunicaciones.`;
+      
+      document.getElementById('btn-confirm-action').onclick = () => {
+        events = events.filter(e => e.id !== id);
+        saveEventsState();
+        closeModal('confirm-modal');
+        showToast("Evento eliminado correctamente", "fa-trash", "text-rose-400");
+      };
+
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function resetDataConfirmation() {
+      document.getElementById('confirm-title').innerText = "¿Restablecer el plan inicial?";
+      document.getElementById('confirm-message').innerText = "Se borrarán los cambios personalizados y se restaurará la agenda por defecto.";
+      
+      document.getElementById('btn-confirm-action').onclick = () => {
+        events = [...defaultEvents];
+        saveEventsState();
+        closeModal('confirm-modal');
+        showToast("Plan estratégico restablecido", "fa-rotate-left", "text-cyan-400");
+      };
+
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    function showToast(message, icon = "fa-check-circle", colorClass = "text-emerald-400") {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-text').innerText = message;
+      document.getElementById('toast-icon').className = colorClass;
+      document.getElementById('toast-icon').innerHTML = `<i class="fas ${icon}"></i>`;
+      
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    // Initialization on window load
+    window.onload = function() {
+      loadEventsState();
+      updateCategoryBadges();
+      renderCalendar();
+    };
+  </script>
+</body>
+</html>
